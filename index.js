@@ -34,7 +34,7 @@ for (const folder of commandFolders) {
   const commandsPath = path.join(foldersPath, folder);
   // same with above but the filter will filter only files that ends with '.js'
   // and not put any other files in the array
-  const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js');
+  const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js'));
   for (const file of commandFiles) {
     const filePath = path.join(commandsPath, file);
     // since we got to our command file, require gives us the things inside
@@ -48,7 +48,6 @@ for (const folder of commandFolders) {
       console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
     }
   }
-  )
 }
 
 // Log in to Discord with your client's token
@@ -58,7 +57,6 @@ client.login(token);
 client.on(Events.InteractionCreate, (interaction) => {
   // make sure the interaction is a slash command (MessageComponent interaction)
   if (!interaction.isChatInputCommand()) return;
-  console.log(interaction);
 
   // interaction object already has all the necessary data to search
   // for the relevant command
@@ -78,11 +76,11 @@ client.on(Events.InteractionCreate, (interaction) => {
   }
 
   try {
-    await command.execute(interaction);
+    command.execute(interaction);
   } catch (error) {
     console.error(error);
     if (interaction.replied || interaction.deferred) {
-      await interaction.followUp({
+      interaction.followUp({
         content: 'There was an error while executing this command!',
         flags: MessageFlags.Ephemeral,
       });
@@ -90,7 +88,7 @@ client.on(Events.InteractionCreate, (interaction) => {
       // we need to reply if the interaction wasn't replied
       // since discord mandates that every interaction needs to be replied
       // no matter the outcome (success or fail)
-      await interaction.reply({
+      interaction.reply({
         content: 'There was an error while executing this command',
         flags: MessageFlags.Ephemeral,
       })
