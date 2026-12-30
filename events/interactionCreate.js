@@ -1,7 +1,7 @@
-const { Events, MessageFlags } = require('discord.js');
+import { Events, MessageFlags } from 'discord.js';
 
 // events listener
-module.exports = {
+export default {
   // 'name' states which event this file is for
   name: Events.InteractionCreate,
   async execute(interaction) {
@@ -45,4 +45,5 @@ module.exports = {
       }
     }
   },
-};
+}
+

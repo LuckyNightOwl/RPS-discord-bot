@@ -1,6 +1,6 @@
-const { Events } = require('discord.js');
+import { Events } from 'discord.js';
 
-module.exports = {
+export default {
   // 'name' states which event this file is for
   name: Events.ClientReady,
   once: true,
@@ -8,3 +8,4 @@ module.exports = {
     console.log(`Ready! Logged in as ${client.user.tag}`);
   },
 };
+

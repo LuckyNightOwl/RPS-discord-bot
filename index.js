@@ -1,21 +1,15 @@
 // fs is node's native file system module
-const fs = require('node:fs');
+import fs from 'node:fs';
 // path is node's native path module
-const path = require('node:path');
+import path from 'node:path';
 
 // Require the necessary discord.js classes
-const { Client, Collection, Events, GatewayIntentBits, MessageFlags } = require('discord.js');
-const { token } = require('./config.json');
+import { Client, Collection, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
+import config from './config.json' with { type: 'json' };
+const { token } = config;
 
 // Create a new client instance
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
-
-// // When the client is ready, run this code (only once).
-// // The distinction between `client: Client<boolean>` and `readyClient: Client<true>` is important for TypeScript developers.
-// // It makes some properties non-nullable.
-// client.once(Events.ClientReady, (readyClient) => {
-// 	console.log(`Ready! Logged in as ${readyClient.user.tag}`);
-// });
 
 // set a new property called command and have it as a Collection
 // Collection is discord.js's extension on JS's native Map class and includes
@@ -25,7 +19,7 @@ client.commands = new Collection();
 
 // foldersPath = ~/~/pwd/commands where '~' means arbitrary number of 
 // previous folders and pwd means present working directory
-const foldersPath = path.join(__dirname, 'commands');
+const foldersPath = path.join(import.meta.dirname, 'commands');
 // fs.readdirSync(path) reads the path to the directory given
 // and returns an array of all the folder names (or file names) it contains
 const commandFolders = fs.readdirSync(foldersPath);
@@ -39,10 +33,11 @@ for (const folder of commandFolders) {
     const filePath = path.join(commandsPath, file);
     // since we got to our command file, require gives us the things inside
     // module.exports (or more specifically, gives us module.exports as a whole)
-    const command = require(filePath);
+    const commandModule = await import(filePath);
+    const command = commandModule.default;
     // Set a new item in the Collection with the key as the command name
     // and the value as the exported module
-    if ('data' in command && 'execute' in command) {
+    if (command && 'data' in command && 'execute' in command) {
       client.commands.set(command.data.name, command);
     } else {
       console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
@@ -50,12 +45,14 @@ for (const folder of commandFolders) {
   }
 }
 
-const eventsPath = path.join(__dirname, 'events');
+const eventsPath = path.join(import.meta.dirname, 'events');
 const eventFiles = fs.readdirSync(eventsPath).filter((file) => file.endsWith('.js'));
 
 for (const file of eventFiles) {
   const filePath = path.join(eventsPath, file);
-  const event = require(filePath);
+
+  const eventModule = await import(filePath);
+  const event = eventModule.default;
   if (event.once) {
     client.once(event.name, (...args) => event.execute(...args));
   } else {
