@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 
 export default {
   data: new SlashCommandBuilder().setName('ping').setDescription('Replies with Pong!'),
@@ -7,7 +7,10 @@ export default {
   // if you declared this function above (outside module.exports)
   // then you can just put the function as function_name: function_name
   async execute(interaction) {
-    await interaction.reply('Pong!');
+    await interaction.reply( {
+      content: 'Pong!',
+      flags: MessageFlags.Ephemeral,
+    });
   },
 };
 

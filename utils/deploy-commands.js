@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { REST, Routes } from 'discord.js';
-import config from './config.json' with { type: 'json' };
+import config from '../config.json' with { type: 'json' };
 const { clientId, guildId, token } = config;
 
 const commands = [];
 // Grab all the command folders from the commands directory I created earlier
-const foldersPath = path.join(import.meta.dirname, 'commands');
+const parentFolder = path.dirname(import.meta.dirname); // should be ../ (which is .../discordBot)
+const foldersPath = path.join(parentFolder, 'commands');
 const commandFolders = fs.readdirSync(foldersPath);
 
 for (const folder of commandFolders) {
